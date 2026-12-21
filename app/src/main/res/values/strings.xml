@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">灵人</string>
-    <string name="placeholder_number">12345</string>
+    <string name="app_name">零人 连点器</string>
+    <string name="settings_app_name">零人 连点器</string>
+    <string name="settings_icon_label">启动器图标</string>
+    <string name="settings_icon_hint">使用已上传的方形图片作为启动器图标</string>
+    <string name="accessibility_service_description">用于执行点击、长按和滑动手势</string>
+    <string name="about_title">关于与开源</string>
+    <string name="about_app_name">零人 连点器</string>
+    <string name="about_version">2.2.1</string>
+    <string name="about_developer">绫人</string>
+    <string name="about_email">z2644859678@gmail.com</string>
+    <string name="about_repository">https://github.com/z2644859678-code/linren-</string>
+    <string name="language_title">语言设置</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="display_title">显示设置</string>
+    <string name="display_font_size">界面字号</string>
+    <string name="display_button_size">按钮大小</string>
+    <string name="display_spacing">元素间距</string>
 </resources>
