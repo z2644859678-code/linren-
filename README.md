@@ -24,7 +24,11 @@ Android 自动化引擎，原生优先（`AccessibilityService.dispatchGesture` 
 1. 把本目录（`linren--main`）里的全部内容作为仓库根目录推送，确保 `.github/workflows/build-debug-apk.yml`、`gradlew`、`settings.gradle.kts` 在根下。
 2. 推送到 `main` 分支或手动触发 `Build Debug APK`。
 3. 工作流使用 JDK 17、Android SDK platform 36 / build-tools 36.0.0，执行 `./gradlew assembleDebug`。
-4. 在 Actions 页面下载 `LingRen-Debug-2.2.1` Artifact，解压得 `app-debug.apk`。
+4. 在 Actions 页面下载 `LingRen-Debug-2.2.2` Artifact，解压得 `app-debug.apk`。
+
+## 闪退诊断
+
+2.2.2 会在最早的 Application 生命周期阶段注册未捕获异常处理器。发生崩溃后，下一次启动会优先显示完整错误报告；可复制错误信息反馈，或清除记录后进入应用。日志优先保存到 `filesDir/crash.log`，不可写时尝试应用外部缓存目录。
 
 首次构建高概率需要修的编译点见 `documentation/build-risks.md`。
 

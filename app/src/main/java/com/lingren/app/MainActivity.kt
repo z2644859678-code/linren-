@@ -1,9 +1,12 @@
 package com.lingren.app
 
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.activity.ComponentActivity
@@ -21,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,12 +76,74 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val savedCrashReport = CrashReportStore.read(this)
         setContent {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Color(0xFF3B82F6))) {
                 var displayScale by rememberSaveable { mutableStateOf(DisplayScale()) }
+                var crashReport by remember { mutableStateOf(savedCrashReport) }
                 CompositionLocalProvider(LocalDisplayScale provides displayScale) {
-                    LingRenApp()
+                    val report = crashReport
+                    if (report == null) {
+                        LingRenApp()
+                    } else {
+                        CrashReportScreen(report) { crashReport = null }
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CrashReportScreen(report: String, onClear: () -> Unit) {
+    val context = LocalContext.current
+    var clearFailed by remember { mutableStateOf(false) }
+
+    Scaffold { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(24.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text("检测到上次启动异常", style = MaterialTheme.typography.headlineSmall)
+            Text("请复制以下完整错误信息并反馈，以便定位闪退原因。")
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = report,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Button(
+                onClick = {
+                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("LingRen crash report", report))
+                    Toast.makeText(context, "错误信息已复制", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("复制错误")
+            }
+            Button(
+                onClick = {
+                    if (CrashReportStore.clear(context)) {
+                        clearFailed = false
+                        onClear()
+                    } else {
+                        clearFailed = true
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("清除记录")
+            }
+            if (clearFailed) {
+                Text("无法清除错误记录，请稍后重试。", color = MaterialTheme.colorScheme.error)
             }
         }
     }
